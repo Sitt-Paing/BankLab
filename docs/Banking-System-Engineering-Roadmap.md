@@ -52,6 +52,816 @@ BankLab backend project ၄ ခုလုံးက `net11.0` ကို target လ
 
 OpenAPI 3.2 က ASP.NET Core 11 ရဲ့ default ပါ။ Async validation ကို လေ့လာချင်ရင် release notes ထဲက Minimal API နမူနာကို ပတ် ၅ မှာ သီးခြားစမ်းနိုင်ပါတယ်။ BankLab transfer API ရဲ့ လက်ကျန်နဲ့ ခွင့်ပြုချက်စစ်တဲ့ logic ကို use case နဲ့ သက်ဆိုင်ရာ transaction ထဲမှာ ထားပါ။
 
+## Angular အခြေခံနှင့် Angular v22 အသစ်များကို Documentation နဲ့တွဲလေ့လာခြင်း
+
+BankLab frontend ကို **Angular v22** ([angular.dev](https://angular.dev/))၊ **TypeScript 6.0+** နှင့် **PrimeNG** သုံးပြီး တည်ဆောက်မယ်။ Angular v22 သည် v20 → v21 → v22 တစ်လျှောက် experimental ဖြစ်ခဲ့သော Signals-first ပုံစံများ (Signal Forms, `resource`/`httpResource`, Angular Aria) ကို production-ready **Stable** အဖြစ် အတည်ပြုပြီး **Zoneless + `OnPush` default**၊ **Fetch-backed `HttpClient` default**၊ **Vitest default** တို့ကို စံသတ်မှတ်လိုက်သော release ဖြစ်တယ်။ အောက်ပါအကြောင်းအရာများကို သက်ဆိုင်ရာအပတ်ရဲ့ သီအိုရီချိန်ထဲမှာ ဖတ်ပြီး BankLab UI lab များတွင် လက်တွေ့ထည့်စမ်းပါ။
+
+### Angular v20 ခေတ်အထိ ရှိပြီးသား အခြေခံများ
+
+v22 အသစ်များကို နားလည်နိုင်ရန် v20 ခေတ်အထိ အခြေခံ concepts များကို သက်ဆိုင်ရာအပတ်တွင် အရင်ပိုင်နိုင်အောင် လေ့လာပါ။
+
+| ပတ် | အရင်လေ့လာရမည့်အခြေခံ | ဖတ်ရန် | BankLab မှာ စမ်းရန် |
+|---|---|---|---|
+| **01** | Standalone components၊ `@if`/`@for`/`@switch` control flow၊ Signals (`signal`, `computed`, `effect`) | [Angular Essentials](https://angular.dev/essentials) · [Signals Overview](https://angular.dev/guide/signals) | BankLab frontend workspace ဖွင့်ပြီး account summary card တစ်ခုကို `signal()` နှင့် `computed()` သုံး၍ ပြပါ။ |
+| **08** | Typed Reactive Forms (`FormGroup`/`FormControl`), `HttpClient` + `Observable`, PrimeNG Table & Dialog | [Reactive Forms](https://angular.dev/guide/forms/reactive-forms) · [HTTP Overview](https://angular.dev/guide/http) · [PrimeNG Table](https://primeng.dev/table) | Transfer form နှင့် statement table ကို v20 ပုံစံ နားလည်ပြီးနောက် v22 Signal Forms နှင့် `httpResource()` သို့ ပြောင်းရေးယှဉ်ကြည့်ပါ။ |
+| **10–11** | Nested routes၊ route parameters၊ reusable status badges နှင့် operator tables | [Angular Routing](https://angular.dev/guide/routing) · [Templates Overview](https://angular.dev/guide/templates) | Reconciliation exception queue (6 cases) နှင့် KYC review detail page ကို nested route ဖြင့် ချိတ်ပါ။ |
+| **12** | Route guards (`canActivate`, `canMatch`), HTTP interceptors, CSRF/XSRF header handling | [Route Guards](https://angular.dev/guide/routing/route-guards) · [HTTP Interceptors](https://angular.dev/guide/http/interceptors) | BFF session cookie + `X-XSRF-TOKEN` header ကို interceptor ဖြင့် ထည့်ပြီး role/ownership route guard စမ်းပါ။ |
+| **15** | Component unit testing (`TestBed`), HTTP testing controller, E2E flow checks | [Angular Testing](https://angular.dev/guide/testing) | Transfer validation၊ duplicate-submit button lock နှင့် error mapping ကို unit test ရေးစစ်ပါ။ |
+
+### Angular v22 (v20 → v21 → v22) မှာ အသစ်ထွက်ပြီး Stable ဖြစ်လာတာများ
+
+| ပတ် | ခေါင်းစဉ်နှင့် Documentation | Lab ထဲမှာ စမ်းရန် | စစ်ဆေးရမည့် ရလဒ် |
+|---|---|---|---|
+| **01 · Environment & Zoneless `OnPush` Default** | [Angular v22 Prerequisites & Zoneless](https://angular.dev/guide/zoneless) · [Change Detection](https://angular.dev/best-practices/runtime-performance) | `node -v` (v22+ သို့ v26) နှင့် TypeScript 6.0+ စစ်ပါ။ `ng new` ဖြင့် Zone.js မပါဘဲ `OnPush` default ဖြစ်နေသော project ဖန်တီးပါ။ | `package.json` ထဲ `zone.js` မလိုဘဲ Signal update ဖြစ်ချိန် သက်ဆိုင်ရာ component သာ ပြန် render ဖြစ်ရမယ်။ |
+| **08 · Signal Forms (Stable) & `SignalFormControl`** | [Signal Forms Guide](https://angular.dev/guide/forms/signals/overview) | Transfer form ကို `@angular/forms/signals` (`form()`, `[formField]`) ဖြင့် တည်ဆောက်ပါ။ PrimeNG/Reactive form နှင့် တွဲသုံးရန် `SignalFormControl` bridge ကို စမ်းပါ။ | Decimal string pattern၊ positive amount validation နှင့် input ပြောင်းတိုင်း idempotency key အသစ်ထုတ်ပုံ အလုပ်လုပ်ရမယ်။ |
+| **08 · `resource()` / `httpResource()` & Fetch Default** | [Async Reactivity (`resource` / `httpResource`)](https://angular.dev/guide/http/http-resource) | `provideHttpClient()` manual setup မလိုဘဲ Fetch-backed `httpResource()` ဖြင့် account balance နှင့် paged statement ဆွဲပါ။ | Page/account signal ပြောင်းတိုင်း request အဟောင်း auto-cancel ဖြစ်ပြီး `isLoading()`, `error()`, `value()` တို့ မှန်ကန်စွာ ပြရမယ်။ |
+| **08 · Angular Aria (Stable)** | [Angular Aria](https://angular.dev/guide/aria/overview) | `@angular/aria/tabs` သို့ headless primitives ဖြင့် keyboard-accessible account switcher / statement tabs တည်ဆောက်ပါ။ | Mouse မသုံးဘဲ Arrow keys / Tab / Enter ဖြင့် focus နှင့် `aria-selected` မှန်ကန်စွာ ရွေ့နိုင်ရမယ်။ |
+| **10–11 · `@Service()`, `injectAsync()` & Template Enhancements** | [Dependency Injection](https://angular.dev/guide/di) · [Template Control Flow](https://angular.dev/guide/templates/control-flow) | Heavy CSV/PDF statement exporter ကို `@Service()` + `injectAsync()` ဖြင့် lazy-load လုပ်ပါ။ Status badge မှာ `@switch` multi-case နှင့် template expressions (`...`, arrow functions, `instanceof`) သုံးပါ။ | Initial JS bundle ထဲ exporter service မပါဘဲ Export နှိပ်မှ chunk load ဖြစ်ကြောင်း DevTools Network tab မှာ ပြနိုင်ရမယ်။ |
+| **12 · Router `paramsInheritanceStrategy` & `canMatch`** | [Router Configuration](https://angular.dev/guide/routing) | Child route က parent `:accountId` ကို default `'always'` inheritance ဖြင့် ဖတ်ပါ။ `canMatch` guard မှာ `currentSnapshot` နှင့် `containsTree` ကို စမ်းပါ။ | Customer A URL မှ Customer B account route သို့ ဝင်လျှင် guard က တားပြီး UI + API နှစ်ဖက်လုံး လုံခြုံရမယ်။ |
+| **15 · Vitest Default & Zoneless `TestBed`** | [Testing with Vitest](https://angular.dev/guide/testing) | Karma/Jasmine အစား default **Vitest** ဖြင့် Transfer form နှင့် `httpResource` tests များ run ပါ။ `fixture.detectChanges()` အစား `await fixture.whenStable()` သုံးပါ။ | `ng test` သည် Vitest ဖြင့် မြန်ဆန်စွာ green ဖြစ်ပြီး CI pipeline ထဲ ထည့် run နိုင်ရမယ်။ |
+| **16 · Incremental Hydration & Experimental WebMCP** | [Incremental Hydration](https://angular.dev/guide/hydration) · [Angular AI & WebMCP](https://angular.dev/ai) | SSR ဖွင့်ထားပါက `provideClientHydration()` ၏ default incremental hydration ကို စစ်ပါ။ Read-only account summary အတွက် experimental `declareExperimentalWebMcpTool` ကို sandbox တွင် လေ့လာပါ။ | Production bundle size နှင့် hydration status မှတ်တမ်းတင်ပါ။ ငွေလွှဲကဲ့သို့ write action များကို AI tool သို့ မဖွင့်ဘဲ server authorization ဖြင့် ထိန်းထားပါ။ |
+
+---
+
+### Angular v20 vs v22 အသေးစိတ် နှိုင်းယှဉ်ချက် (BankLab Feature အလိုက် TypeScript Code များ)
+
+BankLab ဘဏ်လုပ်ငန်း feature များကို ကိုယ်တိုင် code လိုက်ရေးရင်း **v20 (Old Version)** နှင့် **v22 (New Version)** ဘယ်လိုကွာခြားသွားသလဲဆိုတာကို အောက်တွင် အပိုင်း ၁၀ ပိုင်းခွဲပြီး ဗမာလို ရှင်းပြထားပါတယ်။
+
+#### ၁။ Environment နှင့် Toolchain Requirements (ပတ် 01)
+
+- **ဘာပြောင်းသွားလဲ:** Angular v22 သည် **Node.js v20** နှင့် **TypeScript 5.9 နှင့်အောက်** ကို support ဖြုတ်လိုက်ပြီး **Node.js v22+ (သို့ v26)** နှင့် **TypeScript 6.0+** ကို မဖြစ်မနေ လိုအပ်ပါတယ်။
+- **ဘာကြောင့်အရေးကြီးလဲ:** BankLab CI pipeline (ပတ် 15) နှင့် local setup (ပတ် 01) မှာ Node version မတူရင် build fail ဖြစ်နိုင်တာမို့ အစကတည်းက Node 22+ နှင့် TS 6.0+ သတ်မှတ်ထားရပါမယ်။
+
+```text
+Angular v20 (Old)                    Angular v22 (New)
+---------------------------------    ---------------------------------
+Node.js: v20.x / v22.x               Node.js: v22+ (သို့ v26) — v20 မရတော့ပါ
+TypeScript: 5.8 / 5.9                TypeScript: 6.0+
+Change Detection: Zone.js + Default  Change Detection: Zoneless + OnPush default
+Test Runner: Karma + Jasmine         Test Runner: Vitest default
+HttpClient: Manual provide + XHR     HttpClient: Root default + Fetch default
+```
+
+---
+
+#### ၂။ Zoneless Architecture နှင့် `OnPush` Default Change Detection (ပတ် 01 & 08)
+
+- **v20 မှာ ဘယ်လိုလုပ်ခဲ့လဲ:** Component တစ်ခုရေးရင် strategy မသတ်မှတ်ထားရင် `ChangeDetectionStrategy.Default` (check-always) ဖြစ်နေပြီး `zone.js` က browser event/timer/HTTP တိုင်းမှာ component tree တစ်ခုလုံးကို ပြန်စစ်ပါတယ်။ Performance ကောင်းချင်ရင် component တိုင်းမှာ `changeDetection: ChangeDetectionStrategy.OnPush` ကို ကိုယ်တိုင်လိုက်ရေးရပါတယ်။
+- **v22 မှာ ဘာပြောင်းသွားလဲ:**
+  1. New app များသည် **Zoneless default** (v21+) ဖြစ်ပြီး `zone.js` မပါတော့ပါ။
+  2. Component တိုင်းသည် **`ChangeDetectionStrategy.OnPush` default** (v22) ဖြစ်သွားပါပြီ။
+  3. ယခင် `ChangeDetectionStrategy.Default` ကို **`ChangeDetectionStrategy.Eager`** ဟု အမည်ပြောင်းပြီး deprecated လုပ်လိုက်ပါတယ်။ (`ng update` run ရင် component အဟောင်းများကို `Eager` ဟု အလိုအလျောက် ပြောင်းပေးပါတယ်)။
+- **BankLab Feature (Account Balance Card):** Ledger balance နှင့် active holds မှ available balance ကို `computed()` ဖြင့် တွက်ပြခြင်း (မှတ်ချက် — authoritative ငွေတွက်ချက်မှုကို backend API က ပေးပြီး UI မှာ display state အတွက်သာ signal သုံးပါ)။
+
+**Angular v20 (Old — Zone.js + `OnPush` ကိုယ်တိုင်ထည့်ရ):**
+
+```typescript
+// v20: app.config.ts
+import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideZoneChangeDetection({ eventCoalescing: true })
+  ]
+};
+
+// v20: account-balance-card.component.ts
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
+
+@Component({
+  selector: 'app-account-balance-card',
+  standalone: true,
+  // v20 မှာ OnPush မရေးရင် Default (check-always) ဖြစ်နေမယ်
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <section class="balance-card">
+      <h3>{{ accountNumber }}</h3>
+      <p>Ledger: {{ ledgerBalance }} {{ currency }}</p>
+      <p>Available: {{ availableBalance }} {{ currency }}</p>
+    </section>
+  `
+})
+export class AccountBalanceCardComponent {
+  @Input({ required: true }) accountNumber!: string;
+  @Input({ required: true }) ledgerBalance!: string;
+  @Input({ required: true }) availableBalance!: string;
+  @Input() currency = 'MMK';
+}
+```
+
+**Angular v22 (New — Zoneless + `OnPush` Default + Signal `input()` / `computed()`):**
+
+```typescript
+// v22: app.config.ts (Zoneless နှင့် HttpClient က default ပါပြီးသား)
+import { ApplicationConfig } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { routes } from './app.routes';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideRouter(routes)
+    // provideZonelessChangeDetection() ကို ထပ်မရေးဘဲ default အလုပ်လုပ်တယ်
+    // Legacy app မှ Zone.js ဆက်သုံးချင်မှ provideZoneChangeDetection() ထည့်ရမယ်
+  ]
+};
+
+// v22: account-balance-card.component.ts
+import { Component, computed, input } from '@angular/core';
+
+@Component({
+  selector: 'app-account-balance-card',
+  // standalone: true နှင့် changeDetection: ChangeDetectionStrategy.OnPush နှစ်ခုလုံး default ဖြစ်ပြီ
+  // (Legacy check-always လိုမှသာ ChangeDetectionStrategy.Eager ဟု ရေးရမယ်)
+  template: `
+    <section class="balance-card">
+      <h3>{{ accountNumber() }}</h3>
+      <p>Ledger: {{ ledgerBalance() }} {{ currency() }}</p>
+      <p>Available: {{ availableBalance() }} {{ currency() }}</p>
+      @if (hasActiveHold()) {
+        <span class="badge-hold">Active Hold ရှိနေသည်</span>
+      }
+    </section>
+  `
+})
+export class AccountBalanceCardComponent {
+  readonly accountNumber = input.required<string>();
+  readonly ledgerBalance = input.required<string>();
+  readonly availableBalance = input.required<string>();
+  readonly currency = input('MMK');
+
+  readonly hasActiveHold = computed(
+    () => this.ledgerBalance() !== this.availableBalance()
+  );
+}
+```
+
+---
+
+#### ၃။ Signal Forms (Stable) နှင့် `SignalFormControl` Bridge (ပတ် 08)
+
+- **v20 မှာ ဘယ်လိုလုပ်ခဲ့လဲ:** `ReactiveFormsModule`, `FormBuilder`, `FormGroup`, `Validators` ကိုသုံးပြီး form state ပြောင်းလဲမှုကို `valueChanges` RxJS Observable ဖြင့် subscribe လုပ်ကာ unsubscribe (`takeUntilDestroyed`) စီမံရပါတယ်။
+- **v22 မှာ ဘာပြောင်းသွားလဲ:** `@angular/forms/signals` သည် **Stable** ဖြစ်လာပါပြီ။
+  - Form data model ကို `signal()` ဖြင့် ထားပြီး `form(model, schema)` ဖြင့် strongly-typed `FieldTree` ဖန်တီးပါတယ်။
+  - Template မှာ `[formField]` directive ဖြင့် တိုက်ရိုက်ချိတ်ပြီး `required`, `minLength`, `pattern`, `debounce` စတဲ့ schema validators များကို RxJS boilerplate မလိုဘဲ ရေးနိုင်ပါတယ်။
+  - **PrimeNG နှင့် တွဲသုံးရန် (`SignalFormControl`):** PrimeNG component အချို့ သို့မဟုတ် ရှိပြီးသား Reactive `FormGroup` ထဲမှာ Signal validation ကို တစ်ဆင့်ချင်း ပြောင်းသုံးချင်ရင် `@angular/forms/signals/compat` မှ `SignalFormControl` ကို bridge အဖြစ် သုံးနိုင်ပါတယ်။
+- **BankLab Feature (Internal Transfer Form):** Decimal scale 2 စစ်ဆေးခြင်း (`^\d+(\.\d{1,2})?$`)၊ submit နေစဉ် ခလုတ်ပိတ်ခြင်း၊ input ပြောင်းလျှင် idempotency key အသစ်ထုတ်ပေးခြင်း (timeout ဖြစ်ပြီး input မပြောင်းဘဲ retry လုပ်ရင် မူလ key ဆက်သုံးမယ်)။
+
+**Angular v20 (Old — Typed Reactive Forms + RxJS `valueChanges`):**
+
+```typescript
+// v20: transfer-form.component.ts
+import { Component, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+
+@Component({
+  selector: 'app-transfer-form',
+  standalone: true,
+  imports: [ReactiveFormsModule],
+  template: `
+    <form [formGroup]="transferForm" (ngSubmit)="submit()">
+      <input formControlName="toAccountId" placeholder="Destination Account" />
+      <input formControlName="amount" placeholder="0.00" />
+      @if (transferForm.controls.amount.errors?.['pattern']) {
+        <small class="error">ဒသမ ၂ နေရာအထိသာ ထည့်ပါ</small>
+      }
+      <button type="submit" [disabled]="transferForm.invalid || isSubmitting">
+        ငွေလွှဲမည်
+      </button>
+    </form>
+  `
+})
+export class TransferFormComponent {
+  private fb = inject(FormBuilder);
+  private destroyRef = inject(DestroyRef);
+
+  isSubmitting = false;
+  idempotencyKey = crypto.randomUUID();
+
+  transferForm = this.fb.nonNullable.group({
+    fromAccountId: ['ACC-A', Validators.required],
+    toAccountId: ['', [Validators.required, Validators.minLength(5)]],
+    amount: ['', [Validators.required, Validators.pattern(/^\d+(\.\d{1,2})?$/)]]
+  });
+
+  constructor() {
+    // Input ပြောင်းတိုင်း idempotency key အသစ်ထုတ်ရန် RxJS subscription လိုအပ်
+    this.transferForm.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.idempotencyKey = crypto.randomUUID();
+      });
+  }
+
+  submit() {
+    if (this.transferForm.invalid) return;
+    this.isSubmitting = true;
+    // API call with this.idempotencyKey ...
+  }
+}
+```
+
+**Angular v22 (New — Stable Signal Forms `@angular/forms/signals`):**
+
+```typescript
+// v22: transfer-form.component.ts
+import { Component, effect, signal } from '@angular/core';
+import { form, FormField, minLength, pattern, required } from '@angular/forms/signals';
+
+interface TransferDraft {
+  fromAccountId: string;
+  toAccountId: string;
+  amount: string; // HTTP မှာ decimal string သုံးရန်
+}
+
+@Component({
+  selector: 'app-transfer-form',
+  imports: [FormField],
+  template: `
+    <form (submit)="$event.preventDefault(); submit()">
+      <label>လက်ခံမည့်အကောင့်</label>
+      <input [formField]="transferForm.toAccountId" placeholder="ACC-B" />
+      @if (transferForm.toAccountId().getError('minLength'); as err) {
+        <small class="error">{{ err.message }}</small>
+      }
+
+      <label>ပမာဏ (Decimal String)</label>
+      <input [formField]="transferForm.amount" placeholder="250.00" />
+      @if (transferForm.amount().getError('pattern'); as err) {
+        <small class="error">{{ err.message }}</small>
+      }
+
+      <button type="submit" [disabled]="transferForm().invalid() || isSubmitting()">
+        ငွေလွှဲမည်
+      </button>
+    </form>
+  `
+})
+export class TransferFormComponent {
+  readonly draft = signal<TransferDraft>({
+    fromAccountId: 'ACC-A',
+    toAccountId: '',
+    amount: ''
+  });
+
+  readonly isSubmitting = signal(false);
+  readonly idempotencyKey = signal(crypto.randomUUID());
+
+  // Schema-based strongly-typed Signal Form
+  readonly transferForm = form(this.draft, (f) => {
+    required(f.fromAccountId);
+    required(f.toAccountId, { message: 'လက်ခံမည့်အကောင့် ထည့်ပါ' });
+    minLength(f.toAccountId, 5, { message: 'အကောင့်နံပါတ် အနည်းဆုံး ၅ လုံးရှိရမည်' });
+    required(f.amount, { message: 'ပမာဏ ထည့်ပါ' });
+    pattern(f.amount, /^\d+(\.\d{1,2})?$/, {
+      message: 'ဒသမ ၂ နေရာအထိသာ မှန်ကန်သောပမာဏ ထည့်ပါ'
+    });
+  });
+
+  constructor() {
+    // Draft signal ပြောင်းမှသာ idempotency key အသစ်ထုတ် (timeout retry မှာ key မပြောင်း)
+    effect(() => {
+      this.draft(); // signal dependency track
+      this.idempotencyKey.set(crypto.randomUUID());
+    });
+  }
+
+  submit() {
+    if (this.transferForm().invalid()) return;
+    this.isSubmitting.set(true);
+    // POST /api/transfers with this.draft() & Idempotency-Key: this.idempotencyKey()
+  }
+}
+```
+
+**PrimeNG / Legacy `FormGroup` နှင့် တွဲသုံးရန် `SignalFormControl` Bridge (v22):**
+
+```typescript
+// v22: primeng-bridge-transfer.component.ts
+import { Component } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { pattern, required } from '@angular/forms/signals';
+import { SignalFormControl } from '@angular/forms/signals/compat';
+import { InputTextModule } from 'primeng/inputtext';
+
+@Component({
+  selector: 'app-primeng-transfer-bridge',
+  imports: [ReactiveFormsModule, InputTextModule],
+  template: `
+    <form [formGroup]="form">
+      <!-- PrimeNG input ကို SignalFormControl ဖြင့် ချိတ်ဆက်သုံးစွဲခြင်း -->
+      <input pInputText [formControl]="amountControl" placeholder="250.00" />
+      @if (amountControl.errors()) {
+        <small class="error">ပမာဏ ဖော်မတ် မမှန်ပါ</small>
+      }
+    </form>
+  `
+})
+export class PrimeNgTransferBridgeComponent {
+  readonly amountControl = new SignalFormControl('', {
+    schema: (val) => {
+      required(val);
+      pattern(val, /^\d+(\.\d{1,2})?$/);
+    }
+  });
+
+  readonly form = new FormGroup({
+    toAccountId: new FormControl('', { nonNullable: true }),
+    amount: this.amountControl
+  });
+}
+```
+
+---
+
+#### ၄။ Async Reactivity (`resource()` / `httpResource()`) နှင့် Fetch-backed `HttpClient` Default (ပတ် 08 & 14)
+
+- **v20 မှာ ဘယ်လိုလုပ်ခဲ့လဲ:**
+  - `app.config.ts` မှာ `provideHttpClient(withFetch())` ကို ကိုယ်တိုင် register လုပ်ရပါတယ် (မထည့်ရင် default က legacy `XMLHttpRequest` ဖြစ်တယ်)။
+  - Data fetch လုပ်တိုင်း `isLoading`, `error`, `data` variable ၃ ခု ကိုယ်တိုင်ထိန်းပြီး `BehaviorSubject` + `switchMap` သို့မဟုတ် `.subscribe()` ရေးရပါတယ်။
+- **v22 မှာ ဘာပြောင်းသွားလဲ:**
+  1. `HttpClient` သည် **root-provided by default** ဖြစ်ပြီး **Fetch API default** ဖြစ်သွားပါပြီ။ (`withFetch()` မလိုတော့ဘဲ XHR လိုမှသာ `provideHttpClient(withXhr())` ဟု fallback ရေးရမယ်)။
+  2. **`resource()` နှင့် `httpResource()` သည် Stable** ဖြစ်လာပါပြီ။ Signal (ဥပမာ `accountId()`, `page()`) ပြောင်းတိုင်း HTTP GET request ကို အလိုအလျောက် ပြန်ခေါ်ပြီး၊ မပြီးသေးတဲ့ request အဟောင်းကို auto-cancel လုပ်ပေးပါတယ်။ `isLoading()`, `hasValue()`, `value()`, `error()`, `reload()` တို့ အဆင်သင့်ပါဝင်ပါတယ်။
+- **BankLab Feature (Paged Account Statement):** Customer က account ပြောင်းတာ သို့မဟုတ် pagination cursor ပြောင်းတာနဲ့ statement lines ကို reactive ဆွဲပြခြင်း။
+
+**Angular v20 (Old — Manual `provideHttpClient` + `Observable` + Loading/Error Boilerplate):**
+
+```typescript
+// v20: app.config.ts
+import { provideHttpClient, withFetch } from '@angular/common/http';
+// providers: [provideHttpClient(withFetch())]
+
+// v20: statement.component.ts
+import { HttpClient } from '@angular/common/http';
+import { Component, DestroyRef, inject, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+
+interface StatementPage {
+  items: { journalId: string; postedAt: string; amount: string }[];
+  nextCursor: string | null;
+}
+
+@Component({
+  selector: 'app-statement',
+  standalone: true,
+  template: `
+    @if (isLoading) { <p>Loading statement...</p> }
+    @else if (errorMessage) { <p class="error">{{ errorMessage }}</p> }
+    @else {
+      @for (row of items; track row.journalId) {
+        <div>{{ row.postedAt }} — {{ row.amount }}</div>
+      }
+    }
+  `
+})
+export class StatementComponent implements OnInit {
+  private http = inject(HttpClient);
+  private destroyRef = inject(DestroyRef);
+
+  accountId = 'ACC-A';
+  isLoading = false;
+  errorMessage = '';
+  items: StatementPage['items'] = [];
+
+  ngOnInit() {
+    this.loadStatement();
+  }
+
+  loadStatement(cursor = '') {
+    this.isLoading = true;
+    this.errorMessage = '';
+    this.http
+      .get<StatementPage>(`/api/accounts/${this.accountId}/statements?cursor=${cursor}`)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (res) => {
+          this.items = res.items;
+          this.isLoading = false;
+        },
+        error: () => {
+          this.errorMessage = 'Statement ဖတ်မရပါ';
+          this.isLoading = false;
+        }
+      });
+  }
+}
+```
+
+**Angular v22 (New — Stable `httpResource()` + Fetch Default):**
+
+```typescript
+// v22: statement.component.ts
+// HttpClient နှင့် Fetch API သည် default ဖြစ်သောကြောင့် app.config.ts မှာ boilerplate မလို
+import { httpResource } from '@angular/common/http';
+import { Component, input, signal } from '@angular/core';
+
+interface StatementPage {
+  items: { journalId: string; postedAt: string; amount: string }[];
+  nextCursor: string | null;
+}
+
+@Component({
+  selector: 'app-statement',
+  template: `
+    @if (statement.isLoading()) {
+      <p>Statement ဖတ်နေသည်...</p>
+    } @else if (statement.error()) {
+      <p class="error">Statement ဖတ်မရပါ</p>
+      <button (click)="statement.reload()">ပြန်စမ်းမည်</button>
+    } @else if (statement.hasValue()) {
+      @for (row of statement.value().items; track row.journalId) {
+        <div>{{ row.postedAt }} — {{ row.amount }}</div>
+      }
+      @if (statement.value().nextCursor; as next) {
+        <button (click)="cursor.set(next)">နောက်တစ်မျက်နှာ</button>
+      }
+    }
+  `
+})
+export class StatementComponent {
+  readonly accountId = input.required<string>();
+  readonly cursor = signal('');
+
+  // accountId() သို့ cursor() ပြောင်းတိုင်း အလိုအလျောက် GET ခေါ်ပြီး အဟောင်းကို cancel လုပ်ပေးတယ်
+  readonly statement = httpResource<StatementPage>(() =>
+    `/api/accounts/${this.accountId()}/statements?cursor=${this.cursor()}`
+  );
+}
+```
+
+---
+
+#### ၅။ Dependency Injection အသစ်များ — `@Service()` နှင့် `injectAsync()` (ပတ် 10 & 16)
+
+- **v20 မှာ ဘယ်လိုလုပ်ခဲ့လဲ:** Singleton service တိုင်းမှာ `@Injectable({ providedIn: 'root' })` ဟု အရှည်ရေးရပြီး၊ `inject(HeavyService)` သည် static import ဖြစ်တာကြောင့် အသုံးနည်းတဲ့ heavy service (ဥပမာ PDF/CSV reconciliation report exporter) များပါ initial JS bundle ထဲ ပါလာပါတယ်။
+- **v22 မှာ ဘာပြောင်းသွားလဲ:**
+  1. **`@Service()` Decorator:** `@Injectable({ providedIn: 'root' })` ၏ အတိုကောက်ဖြစ်ပါတယ်။ *(မှတ်ချက် — `@Service()` သုံးသော class တွင် constructor injection မရဘဲ `inject()` ကိုသာ သုံးရပါမယ်)*။
+  2. **`injectAsync()`:** Dynamic `import()` ဖြင့် service ကို တကယ်အသုံးပြုချိန်မှသာ lazy-load / code-split လုပ်ပြီး DI instance ရယူနိုင်ပါတယ်။ လိုအပ်ရင် `{ prefetch: onIdle }` ပါ တွဲပေးနိုင်ပါတယ်။
+- **BankLab Feature (Reconciliation Report Exporter):** Operator က "Export CSV/PDF" ခလုတ်နှိပ်မှသာ heavy export service ကို load လုပ်ခြင်း။
+
+**Angular v20 (Old — `@Injectable({ providedIn: 'root' })` + Eager `inject()`):**
+
+```typescript
+// v20: statement-exporter.service.ts
+import { HttpClient } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+
+@Injectable({ providedIn: 'root' })
+export class StatementExporterService {
+  constructor(private http: HttpClient) {}
+
+  exportCsv(batchId: string) {
+    return this.http.get(`/api/reconciliation/${batchId}/export`, { responseType: 'blob' });
+  }
+}
+
+// v20: reconciliation-view.component.ts (initial bundle ထဲ exporter ပါသွား)
+import { Component, inject } from '@angular/core';
+import { StatementExporterService } from './statement-exporter.service';
+
+@Component({
+  selector: 'app-reconciliation-view',
+  standalone: true,
+  template: `<button (click)="download('BATCH-01')">Export CSV</button>`
+})
+export class ReconciliationViewComponent {
+  private exporter = inject(StatementExporterService);
+
+  download(batchId: string) {
+    this.exporter.exportCsv(batchId).subscribe();
+  }
+}
+```
+
+**Angular v22 (New — `@Service()` + `injectAsync()` Lazy Service):**
+
+```typescript
+// v22: statement-exporter.service.ts
+import { HttpClient } from '@angular/common/http';
+import { inject, Service } from '@angular/core';
+
+@Service() // @Injectable({ providedIn: 'root' }) အစား တိုတိုရှင်းရှင်း
+export class StatementExporterService {
+  // @Service() မှာ constructor injection မသုံးဘဲ inject() သုံးရမယ်
+  readonly #http = inject(HttpClient);
+
+  exportCsv(batchId: string) {
+    return this.#http.get(`/api/reconciliation/${batchId}/export`, { responseType: 'blob' });
+  }
+}
+
+// v22: reconciliation-view.component.ts (Export နှိပ်မှသာ chunk load ဖြစ်မယ်)
+import { Component, injectAsync, onIdle } from '@angular/core';
+
+@Component({
+  selector: 'app-reconciliation-view',
+  template: `<button (click)="download('BATCH-01')">Export CSV</button>`
+})
+export class ReconciliationViewComponent {
+  // Initial bundle မှ ခွဲထုတ်ထားပြီး idle ချိန် prefetch သို့မဟုတ် ခေါ်ချိန်မှ load လုပ်နိုင်
+  readonly #exporter = injectAsync(
+    () => import('./statement-exporter.service').then((m) => m.StatementExporterService),
+    { prefetch: onIdle }
+  );
+
+  async download(batchId: string) {
+    const exporter = await this.#exporter();
+    exporter.exportCsv(batchId).subscribe();
+  }
+}
+```
+
+---
+
+#### ၆။ Template Syntax နှင့် Control Flow အဆင့်မြှင့်တင်မှုများ (ပတ် 09, 10 & 11)
+
+- **v20 မှာ ဘယ်လိုလုပ်ခဲ့လဲ:**
+  - Template ထဲမှာ spread operator (`...`), arrow functions, `instanceof` တို့ သုံးမရဘဲ component class ထဲ helper method တွေ ရေးထုတ်ရပါတယ်။
+  - `@switch` မှာ အခြေအနေ ၂ ခု (ဥပမာ `PENDING` နဲ့ `PROCESSING`) က UI တူနေရင်တောင် `@case` ၂ ခါ ခွဲရေးရပါတယ်။
+- **v22 မှာ ဘာပြောင်းသွားလဲ:**
+  - Template ထဲမှာ **spread operator (`...`)**, **arrow functions**, **`instanceof`** ကို တိုက်ရိုက်သုံးနိုင်ပါပြီ။
+  - **`@switch` multi-case matching** (`@case ('PENDING', 'PROCESSING')`) ဖြင့် UI တူသော status များကို တစ်နေရာတည်း ပေါင်းရေးနိုင်ပါပြီ။
+  - HTML element/property comment syntax နှင့် developer preview အဖြစ် **`@boundary`** (error boundary) ပါဝင်လာပါတယ်။
+- **BankLab Feature (Payment & Reconciliation Status Badge):** Payment state machine (`PENDING`, `PROCESSING`, `ACCEPTED`, `SETTLED`, `REJECTED`, `RETURNED`) ကို ပြသခြင်း။
+
+**Angular v20 (Old — Duplicated `@case` + Helper Methods):**
+
+```typescript
+// v20: payment-status.component.ts
+@Component({
+  selector: 'app-payment-status',
+  standalone: true,
+  template: `
+    @switch (status) {
+      @case ('PENDING') { <span class="warn">စစ်ဆေးနေဆဲ</span> }
+      @case ('PROCESSING') { <span class="warn">စစ်ဆေးနေဆဲ</span> }
+      @case ('SETTLED') { <span class="ok">ပြီးစီး</span> }
+      @case ('REJECTED') { <span class="err">ပယ်ချခံရ</span> }
+      @case ('RETURNED') { <span class="err">ပြန်အမ်းပြီး</span> }
+    }
+    <p>Pending Count: {{ countPending() }}</p>
+  `
+})
+export class PaymentStatusComponent {
+  status: 'PENDING' | 'PROCESSING' | 'SETTLED' | 'REJECTED' | 'RETURNED' = 'PENDING';
+  payments: { status: string }[] = [];
+
+  // v20 template ထဲ arrow function မရလို့ helper method ရေးရ
+  countPending() {
+    return this.payments.filter((p) => p.status === 'PENDING').length;
+  }
+}
+```
+
+**Angular v22 (New — `@switch` Multi-Case + Arrow Function / `instanceof` / Spread in Template):**
+
+```typescript
+// v22: payment-status.component.ts
+import { Component, input } from '@angular/core';
+
+@Component({
+  selector: 'app-payment-status',
+  template: `
+    @switch (status()) {
+      @case ('PENDING', 'PROCESSING') {
+        <span class="warn">စစ်ဆေးနေဆဲ ({{ status() }})</span>
+      }
+      @case ('SETTLED') {
+        <span class="ok">ပြီးစီး</span>
+      }
+      @case ('REJECTED', 'RETURNED') {
+        <span class="err">မအောင်မြင် / ပြန်အမ်းပြီး</span>
+      }
+    }
+
+    <!-- v22 Template ထဲ arrow function နှင့် instanceof တိုက်ရိုက်သုံးနိုင် -->
+    <p>Pending Count: {{ payments().filter(p => p.status === 'PENDING').length }}</p>
+    <p>Latest Error: {{ lastError() instanceof Error ? lastError().message : 'None' }}</p>
+  `
+})
+export class PaymentStatusComponent {
+  readonly status = input.required<'PENDING' | 'PROCESSING' | 'SETTLED' | 'REJECTED' | 'RETURNED'>();
+  readonly payments = input<{ status: string }[]>([]);
+  readonly lastError = input<unknown>(null);
+}
+```
+
+---
+
+#### ၇။ Angular Aria — Stable Headless Accessibility Primitives (ပတ် 08)
+
+- **v20 မှာ ဘယ်လိုလုပ်ခဲ့လဲ:** Custom banking widget (ဥပမာ Account Tabs / Statement Filter) ကို PrimeNG မသုံးဘဲ ကိုယ်ပိုင် design ဆောက်ရင် `role="tablist"`, `aria-selected`, `tabindex`, ArrowLeft/ArrowRight keyboard handler တွေကို ကိုယ်တိုင်ရေးရပါတယ်။
+- **v22 မှာ ဘာပြောင်းသွားလဲ:** **`@angular/aria`** သည် **Stable** ဖြစ်လာပါပြီ။ Style မပါသော (headless) Signal-based accessibility directives (`Tabs`, `TabList`, `Tab`, `TabPanel` စသည်) ဖြစ်တာမို့ keyboard navigation နှင့် screen reader ARIA attributes များကို အလိုအလျောက် စီမံပေးပြီး CSS ကို ကိုယ်ကြိုက်သလို ရေးနိုင်ပါတယ်။
+- **BankLab Feature (Customer Account View Tabs — Balance / Transfers / Statements):** ပတ် 08 ၏ "Keyboard ဖြင့် flow ပြီးစီးရမယ်" acceptance criteria အတွက်။
+
+**Angular v20 (Old — Manual ARIA Attributes + Keyboard Listener):**
+
+```typescript
+// v20: account-tabs.component.ts
+@Component({
+  selector: 'app-account-tabs',
+  standalone: true,
+  template: `
+    <div role="tablist">
+      <button role="tab" [attr.aria-selected]="active === 'balance'"
+        [tabIndex]="active === 'balance' ? 0 : -1"
+        (click)="active = 'balance'" (keydown)="onKeydown($event)">လက်ကျန်</button>
+      <button role="tab" [attr.aria-selected]="active === 'statement'"
+        [tabIndex]="active === 'statement' ? 0 : -1"
+        (click)="active = 'statement'" (keydown)="onKeydown($event)">စာရင်းရှင်းတမ်း</button>
+    </div>
+  `
+})
+export class AccountTabsComponent {
+  active: 'balance' | 'statement' = 'balance';
+  onKeydown(event: KeyboardEvent) {
+    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+      this.active = this.active === 'balance' ? 'statement' : 'balance';
+    }
+  }
+}
+```
+
+**Angular v22 (New — Stable `@angular/aria/tabs`):**
+
+```typescript
+// v22: account-tabs.component.ts
+import { Component, signal } from '@angular/core';
+import { Tab, TabList, TabPanel, Tabs } from '@angular/aria/tabs';
+
+@Component({
+  selector: 'app-account-tabs',
+  imports: [Tabs, TabList, Tab, TabPanel],
+  template: `
+    <!-- Focus management, Arrow keys, aria-selected အားလုံးကို @angular/aria က အလိုအလျောက်ကိုင်တွယ် -->
+    <div ariaTabs [(value)]="selectedTab">
+      <div tabList class="bank-tabs">
+        <button tab="balance">လက်ကျန်</button>
+        <button tab="transfer">ငွေလွှဲ</button>
+        <button tab="statement">စာရင်းရှင်းတမ်း</button>
+      </div>
+
+      <div tabPanel="balance">Account Balance View</div>
+      <div tabPanel="transfer">Transfer Form View</div>
+      <div tabPanel="statement">Statement Table View</div>
+    </div>
+  `
+})
+export class AccountTabsComponent {
+  readonly selectedTab = signal('balance');
+}
+```
+
+---
+
+#### ၈။ Routing နှင့် Incremental Hydration Defaults (ပတ် 12 & 16)
+
+- **v20 မှာ ဘယ်လိုလုပ်ခဲ့လဲ:**
+  - Parent route မှာ `:accountId` ရှိနေရင် child route က ဖတ်ဖို့ `withRouterConfig({ paramsInheritanceStrategy: 'always' })` ကို ကိုယ်တိုင်ထည့်ရပါတယ် (v20 default က `'emptyOnly'`)။
+  - SSR သုံးရင် `provideClientHydration(withIncrementalHydration())` ဟု သီးခြားဖွင့်ရပါတယ်။
+  - `canMatch` guard မှာ `(route, segments)` ၂ ခုသာ ရပါတယ်။
+- **v22 မှာ ဘာပြောင်းသွားလဲ:**
+  - `paramsInheritanceStrategy` ၏ default သည် **`'always'`** ဖြစ်သွားပါပြီ။
+  - `provideClientHydration()` သည် **Incremental Hydration ကို default** ဖွင့်ပေးပါတယ်။
+  - `canMatch` guard တွင် ၃ ခုမြောက် argument အဖြစ် **`currentSnapshot`** ပါဝင်လာပြီး URL tree စစ်ဆေးရန် **`containsTree`** API ကို public ဖွင့်ပေးလိုက်ပါတယ်။
+- **BankLab Feature (Account Ownership & Role Route Guard):** `/accounts/:accountId/transfers` မှာ child component က `:accountId` ကို တိုက်ရိုက်ဖတ်ခြင်းနှင့် role-based `canMatch`။
+
+**Angular v20 (Old):**
+
+```typescript
+// v20: app.config.ts & routes
+import { provideClientHydration, withIncrementalHydration } from '@angular/platform-browser';
+import { CanMatchFn, provideRouter, withRouterConfig } from '@angular/router';
+
+export const checkerOnlyGuard: CanMatchFn = (route, segments) => {
+  // v20 မှာ currentSnapshot မပါသေး
+  return segments.length > 0;
+};
+
+export const v20Providers = [
+  provideRouter(routes, withRouterConfig({ paramsInheritanceStrategy: 'always' })),
+  provideClientHydration(withIncrementalHydration())
+];
+```
+
+**Angular v22 (New):**
+
+```typescript
+// v22: app.config.ts & routes
+import { inject } from '@angular/core';
+import { provideClientHydration } from '@angular/platform-browser';
+import { CanMatchFn, provideRouter } from '@angular/router';
+import { AuthSessionService } from './auth-session.service';
+
+// v22: currentSnapshot ကိုပါ guard ထဲ တိုက်ရိုက်ရရှိ
+export const checkerOnlyGuard: CanMatchFn = (_route, _segments, currentSnapshot) => {
+  const session = inject(AuthSessionService);
+  const requestedAccountId = currentSnapshot.paramMap.get('accountId');
+  return session.hasRole('Checker') && requestedAccountId !== null;
+};
+
+export const v22Providers = [
+  // paramsInheritanceStrategy: 'always' သည် default ဖြစ်ပြီ
+  provideRouter(routes),
+  // SSR သုံးပါက Incremental Hydration သည် default ဖွင့်ပြီးသား
+  provideClientHydration()
+];
+```
+
+---
+
+#### ၉။ Testing — Vitest Default နှင့် Zoneless `TestBed` (ပတ် 15)
+
+- **v20 မှာ ဘယ်လိုလုပ်ခဲ့လဲ:** Karma + Jasmine ကို သုံးပြီး test တိုင်းမှာ state ပြောင်းပြီးတိုင်း `fixture.detectChanges()` ကို လက်နဲ့လိုက်ခေါ်ရပါတယ်။
+- **v22 မှာ ဘာပြောင်းသွားလဲ:**
+  - **Vitest** သည် default unit test runner ဖြစ်လာပါပြီ (Vite pipeline ကြောင့် test run ချိန် အများကြီးမြန်လာတယ်)။
+  - Zoneless `TestBed` တွင် `fixture.detectChanges()` ကို ခဏခဏမခေါ်ဘဲ Angular ၏ scheduling အတိုင်း **`await fixture.whenStable()`** သုံးပြီး signal update နှင့် async validation များကို စစ်ဆေးပါတယ်။
+- **BankLab Feature (Transfer Form Validation Unit Test):**
+
+**Angular v20 (Old — Jasmine/Karma + Manual `fixture.detectChanges()`):**
+
+```typescript
+// v20: transfer-form.component.spec.ts
+import { TestBed } from '@angular/core/testing';
+import { TransferFormComponent } from './transfer-form.component';
+
+describe('TransferFormComponent (v20)', () => {
+  it('rejects amount with more than 2 decimal places', () => {
+    const fixture = TestBed.createComponent(TransferFormComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.transferForm.controls.amount.setValue('100.123');
+    fixture.detectChanges();
+
+    expect(component.transferForm.invalid).toBeTrue();
+  });
+});
+```
+
+**Angular v22 (New — Vitest + Zoneless `TestBed` + `whenStable()`):**
+
+```typescript
+// v22: transfer-form.component.spec.ts (Vitest)
+import { TestBed } from '@angular/core/testing';
+import { describe, expect, it } from 'vitest';
+import { TransferFormComponent } from './transfer-form.component';
+
+describe('TransferFormComponent (v22)', () => {
+  it('rejects amount with more than 2 decimal places and rotates key on draft change', async () => {
+    const fixture = TestBed.createComponent(TransferFormComponent);
+    const component = fixture.componentInstance;
+    await fixture.whenStable();
+
+    const firstKey = component.idempotencyKey();
+
+    component.draft.update((d) => ({ ...d, toAccountId: 'ACC-B', amount: '100.123' }));
+    await fixture.whenStable();
+
+    expect(component.transferForm().invalid()).toBe(true);
+    expect(component.idempotencyKey()).not.toBe(firstKey);
+  });
+});
+```
+
+---
+
+#### ၁၀။ AI Tooling နှင့် Experimental WebMCP (ပတ် 16 — Optional Exploration)
+
+- **v20 မှာ ဘယ်လိုလုပ်ခဲ့လဲ:** Browser-embedded AI agent များသို့ Angular component state/tool ကို တိုက်ရိုက်ဖွင့်ပေးသည့် built-in API မရှိသေးပါ။
+- **v22 မှာ ဘာပြောင်းသွားလဲ:** Angular CLI တွင် built-in MCP/agent skills ပါဝင်လာသည့်အပြင် experimental **`declareExperimentalWebMcpTool`** API ဖြင့် browser AI agent များသို့ structured read tool များ ပေးနိုင်ပါတယ်။
+- **BankLab Security Boundary မှတ်ချက်:** ဘဏ်လုပ်ငန်းစနစ်တွင် ငွေလွှဲခြင်း (write/money movement) ကို AI agent tool သို့ အလိုအလျောက် မဖွင့်ရပါ။ Read-only summary ကဲ့သို့ အန္တရာယ်မရှိသော feature များတွင်သာ လေ့လာစမ်းသပ်ပြီး server-side authorization ကို အမြဲထိန်းထားပါ။
+
+```typescript
+// v22: account-summary-mcp.component.ts (Experimental — Read-only နမူနာ)
+import { Component, declareExperimentalWebMcpTool, input } from '@angular/core';
+
+@Component({
+  selector: 'app-account-summary',
+  template: `<p>Account {{ accountNumber() }} — Available: {{ availableBalance() }}</p>`
+})
+export class AccountSummaryComponent {
+  readonly accountNumber = input.required<string>();
+  readonly availableBalance = input.required<string>();
+
+  constructor() {
+    declareExperimentalWebMcpTool({
+      name: 'getVisibleAccountSummary',
+      description: 'Reads the currently displayed BankLab account summary (read-only).',
+      inputSchema: { type: 'object', properties: {} },
+      execute: () => ({
+        content: [
+          {
+            type: 'text',
+            text: `Account ${this.accountNumber()} available balance: ${this.availableBalance()}`
+          }
+        ]
+      })
+    });
+  }
+}
+```
+
 ## InventoryManagementSystem ကို နမူနာယူမည့် BankLab Setup
 
 [InventoryManagementSystem repository](https://github.com/Sitt-Paing/InventoryManagementSystem) ရဲ့ `Program.cs`၊ `launchSettings.json`၊ `DependencyInjection.cs` နဲ့ README ကို နမူနာယူပါ။ ဆန်းစစ်ထားတဲ့ checkout က `b1e9f659` ဖြစ်ပါတယ်။ BankLab project က `net11.0` သုံးတဲ့အတွက် framework packages နဲ့ EF tooling ကို BankLab version အလိုက် ရွေးပါ။
@@ -97,7 +907,7 @@ Local HTTPS လက်မှတ်ကို browser က မယုံကြည်�
 
 - **Backend** ASP.NET Core Web API modular monolith။ Customers/Accounts၊ Ledger၊ Transfers၊ Payments၊ Compliance၊ Reconciliation ဆိုပြီး လုပ်ငန်းတာဝန်ခွဲပါ။ Worker က outbox နဲ့ statement import ကို ကိုင်ပါ။
 - **Data** SQL Server မှာ journal headers/lines၊ GL accounts၊ customer subaccounts၊ balance projections၊ transfers၊ payment attempts၊ idempotency records၊ holds၊ outbox/inbox၊ reconciliation cases နဲ့ audit events တည်ဆောက်ပါ။
-- **Frontend** Angular Reactive Forms နဲ့ PrimeNG သုံးပြီး customer အတွက် balance/transfer/statement၊ operator အတွက် KYC review/reconciliation၊ auditor အတွက် read-only journal views လုပ်ပါ။
+- **Frontend** Angular v22 (Zoneless + `OnPush` default၊ Signal Forms / `SignalFormControl` bridge၊ `httpResource()`၊ `@angular/aria`) နဲ့ PrimeNG သုံးပြီး customer အတွက် balance/transfer/statement၊ operator အတွက် KYC review/reconciliation၊ auditor အတွက် read-only journal views လုပ်ပါ။
 - **ငွေကြေးစည်းကမ်း** Lab currency တစ်မျိုးကို decimal scale 2 သတ်မှတ်ပါ။ C# မှာ decimal၊ SQL Server မှာ decimal(19,2)၊ HTTP မှာ decimal string သုံးပါ။ ပိုတဲ့ decimal places၊ zero/negative amount နဲ့ currency mismatch ကို API မှာ reject ပါ။ UI မှာ authoritative balance arithmetic ကို JavaScript Number နဲ့ မလုပ်ပါနှင့်။
 - **စာရင်းစည်းကမ်း** Posted journal မှာ line အနည်းဆုံး ၂ ကြောင်း၊ positive amount၊ debit/credit နှစ်ဖက်ညီရမယ်။ Posting service သည် transaction အတွင်း line အားလုံးစစ်ပြီးမှ commit လုပ်မယ်။ Foreign key၊ unique index နဲ့ row check constraints ထပ်တပ်ပါ။ Journal line စုစုပေါင်းညီမှုကို row-level CHECK တစ်ခုတည်းဖြင့် မဖော်ပြနိုင်ပါ။
 - **လက်ကျန်** Posted journal က ledger balance ပြန်တည်ဆောက်ရာ အခြေခံဖြစ်တယ်။ Lab မှာ available balance = ledger balance − active holds၊ overdraft = 0 ဖြစ်တယ်။ ငွေသုံးခွင့်ဆုံးဖြတ်ချက်ကို transaction ထဲက database state နဲ့ စစ်ပါ။
@@ -189,12 +999,12 @@ Local HTTPS လက်မှတ်ကို browser က မယုံကြည်�
 ### ပတ် 08 — Angular နှင့် PrimeNG UI
 
 - **ရည်မှန်းချက်** Customer ကို review၊ submit၊ receipt၊ statement အဆင့်တစ်ခုချင်းစီမှာ မှန်ကန်သောအခြေအနေ ပြနိုင်မယ်။
-- **သီအိုရီ** Typed Reactive Forms၊ HTTP error mapping၊ server pagination၊ accessibility၊ loading/empty/error states။
+- **သီအိုရီ** Angular v22 Signal Forms (`form()`, `[formField]`, `SignalFormControl` bridge)၊ `httpResource()` နှင့် Fetch-backed `HttpClient`၊ Zoneless + `OnPush` default၊ HTTP error mapping၊ server pagination၊ `@angular/aria` accessibility၊ loading/empty/error states။
 - **လုပ်ငန်းစဉ်** Account ရွေး → transfer form → review → submit → receipt → statement refresh။
-- **Lab** PrimeNG Table ဖြင့် statement၊ form validation၊ review dialog နှင့် status message ဆောက်ပါ။ Submit လုပ်နေစဉ် ခလုတ်ပိတ်ပြီး timeout မှာ command တူလျှင် မူလ key နဲ့ retry လုပ်ပါ။ Input ပြောင်းပြီး command အသစ်ဖြစ်လျှင် key အသစ်ထုတ်ပါ။
+- **Lab** PrimeNG Table နှင့် `httpResource()` ဖြင့် statement၊ Signal Forms ဖြင့် transfer validation၊ review dialog၊ `@angular/aria` keyboard tabs နှင့် status message ဆောက်ပါ။ Submit လုပ်နေစဉ် ခလုတ်ပိတ်ပြီး timeout မှာ command တူလျှင် မူလ key နဲ့ retry လုပ်ပါ။ Input (`draft` signal) ပြောင်းပြီး command အသစ်ဖြစ်လျှင် key အသစ်ထုတ်ပါ။
 - **ပေးပို့ရန်** Customer UI demo၊ keyboard walkthrough၊ end-to-end test။
 - **လက်ခံစံ** Keyboard ဖြင့် flow ပြီးစီးရမယ်။ Timeout နောက် retry က receipt တစ်ခုတည်း ပြရမယ်။ Insufficient funds error ကို field/general message အဖြစ်ဖတ်နိုင်ပြီး receipt view မှ transaction ID မြင်ရမယ်။
-- **ဖတ်ရန်** [Angular Reactive Forms](https://angular.dev/guide/forms/reactive-forms) · [PrimeNG Table](https://primeng.dev/table)
+- **ဖတ်ရန်** [Angular Signal Forms](https://angular.dev/guide/forms/signals/overview) · [Angular `httpResource`](https://angular.dev/guide/http/http-resource) · [Angular Aria](https://angular.dev/guide/aria/overview) · [PrimeNG Table](https://primeng.dev/table)
 
 ### ပတ် 09 — External payments နှင့် settlement
 
@@ -211,7 +1021,7 @@ Local HTTPS လက်မှတ်ကို browser က မယုံကြည်�
 - **ရည်မှန်းချက်** Internal payments၊ external statement နှင့် GL ကို ဖြတ်ရက်တစ်ခုအလိုက် တိုက်ပြီး ကွာဟချက်ကို စီမံနိုင်မယ်။
 - **သီအိုရီ** Control totals၊ cut-off၊ exact match၊ missing/duplicate/amount mismatch/timing break၊ clearing နှင့် suspense accounts။
 - **လုပ်ငန်းစဉ်** External statement import → normalize → reference/currency/amount စစ် → exact match → exception queue → maker-checker resolution → closure evidence။
-- **Lab** Mock CSV import၊ raw file hash၊ uniqueness per provider/batch/line၊ deterministic match rules နဲ့ exception UI လုပ်ပါ။ Ambiguous match ကို manual review ပို့ပါ။ Correction အတည်ပြုရင် linked journal ဖြင့် post ပါ။
+- **Lab** Mock CSV import၊ raw file hash၊ uniqueness per provider/batch/line၊ deterministic match rules နဲ့ exception UI (Angular v22 `@switch` multi-case status badges နှင့် `@Service()` + `injectAsync()` lazy report exporter) လုပ်ပါ။ Ambiguous match ကို manual review ပို့ပါ။ Correction အတည်ပြုရင် linked journal ဖြင့် post ပါ။
 - **ပေးပို့ရန်** CSV fixtures၊ matching rules၊ daily totals report၊ operator demo။
 - **လက်ခံစံ** Fixture ၆ case (exact၊ external-only၊ internal-only၊ amount mismatch၊ duplicate၊ cutoff timing) ကို expected status အတိုင်း ပြရမယ်။ File တူ replay လျှင် row/case မတိုးရ။ Opening + movements = closing နှင့် GL/subledger difference ကို report မှာ စစ်နိုင်ရမယ်။
 - **ဖတ်ရန်** [CGAP Accounting Training](https://www.cgap.org/sites/default/files/CGAP-Training-Accounting-Principles-for-Microfinance-Institutions-Course-2009_0.pdf) · [BIS CPMI Glossary](https://www.bis.org/committees/cpmi/glossary)
@@ -270,7 +1080,7 @@ InventoryManagementSystem ကဲ့သို့ Api က authentication middlewar
 - **ရည်မှန်းချက်** Regression နှင့် failure recovery ကို CI နဲ့ telemetry မှတစ်ဆင့် ပြန်စစ်နိုင်မယ်။
 - **သီအိုရီ** Unit/invariant tests၊ real SQL Server integration၊ UI E2E၊ contract tests၊ structured logs၊ metrics၊ distributed tracing၊ liveness/readiness။
 - **လုပ်ငန်းစဉ်** Commit → build/test → temporary environment → smoke tests → failure injection → trace ဖြင့် root cause ရှာ။
-- **Lab** CI တွင် ledger invariant၊ migrations၊ duplicate/concurrent transfer၊ payment callback၊ reconciliation နှင့် authorization tests run ပါ။ OpenTelemetry trace ကို API → worker အထိ ချိတ်ပါ။ Retry count၊ oldest outbox age၊ reconciliation breaks နဲ့ error/latency metrics ထည့်ပါ။
+- **Lab** CI တွင် ledger invariant၊ migrations၊ duplicate/concurrent transfer၊ payment callback၊ reconciliation၊ authorization tests နှင့် Angular v22 Vitest + Zoneless `TestBed` UI tests များ run ပါ။ OpenTelemetry trace ကို API → worker အထိ ချိတ်ပါ။ Retry count၊ oldest outbox age၊ reconciliation breaks နဲ့ error/latency metrics ထည့်ပါ။
 - **ပေးပို့ရန်** CI workflow၊ acceptance test matrix၊ telemetry screenshot၊ incident rehearsal report။
 - **လက်ခံစံ** Clean checkout မှ pipeline green ဖြစ်ရမယ်။ SQL Server မရချိန် readiness fail ဖြစ်ပြီး process liveness သီးခြားစစ်နိုင်ရမယ်။ Sample transaction တစ်ခုကို request ID မှ journal၊ outbox နှင့် worker trace အထိ ချိတ်ပြနိုင်ရမယ်။
 - **ဖတ်ရန်** [ASP.NET Core Integration Tests](https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests) · [OpenTelemetry .NET](https://opentelemetry.io/docs/languages/dotnet/) · [GitHub Actions for .NET](https://docs.github.com/en/actions/use-cases-and-examples/building-and-testing/building-and-testing-net)
